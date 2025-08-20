@@ -1,0 +1,33 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: boutique-mcp
+  namespace: agents
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: boutique-mcp }
+  template:
+    metadata:
+      labels: { app: boutique-mcp }
+    spec:
+      serviceAccountName: boutique-mcp-sa
+      containers:
+        - name: server
+          image: gcr.io/PROJECT_ID/boutique-mcp:latest
+          env:
+            - name: FRONTEND_URL
+              value: "http://frontend.default.svc.cluster.local"
+          ports: [{ containerPort: 8080 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: boutique-mcp
+  namespace: agents
+spec:
+  selector: { app: boutique-mcp }
+  ports:
+    - port: 80
+      targetPort: 8080

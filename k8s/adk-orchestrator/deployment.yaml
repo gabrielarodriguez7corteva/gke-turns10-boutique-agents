@@ -1,0 +1,37 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adk-orchestrator
+  namespace: agents
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: adk-orchestrator }
+  template:
+    metadata:
+      labels: { app: adk-orchestrator }
+    spec:
+      serviceAccountName: adk-orchestrator-sa
+      containers:
+        - name: app
+          image: gcr.io/PROJECT_ID/adk-orchestrator:latest
+          env:
+            - name: GOOGLE_CLOUD_PROJECT
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.annotations['cluster-autoscaler.kubernetes.io/safe-to-evict'] # dummy to avoid empty env
+            - name: MCP_URL
+              value: "http://boutique-mcp.agents.svc.cluster.local"
+          ports: [{ containerPort: 8080 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: adk-orchestrator
+  namespace: agents
+spec:
+  selector: { app: adk-orchestrator }
+  ports:
+    - port: 80
+      targetPort: 8080
